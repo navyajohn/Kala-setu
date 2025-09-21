@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kala Setu - AI Co-pilot for Artisans</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f8fafc;
+        }
+        .gradient-text {
+            background: -webkit-linear-gradient(45deg, #f97316, #ea580c);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        /* Simple animation for appearing elements */
+        .fade-in {
+            animation: fadeIn 0.8s ease-in-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        /* Loading spinner */
+        .loader {
+            border: 4px solid #f3f3f3;
+            border-radius: 50%;
+            border-top: 4px solid #f97316;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body class="text-gray-800">
+
+    <div class="container mx-auto p-4 md:p-8 max-w-5xl">
+
+        <!-- Header -->
+        <header class="text-center mb-10">
+            <h1 class="text-4xl md:text-5xl font-bold mb-2">Kala Setu</h1>
+            <p class="text-lg md:text-xl text-gray-600">The <span class="gradient-text font-semibold">AI Co-pilot</span> for India's Artisans</p>
+        </header>
+
+        <!-- Main Application -->
+        <main class="bg-white rounded-2xl shadow-xl p-6 md:p-10 border border-gray-100">
+
+            <!-- Input Section -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 items-end">
+                <div class="md:col-span-1">
+                    <label for="craft-type" class="block text-sm font-medium text-gray-700 mb-2">1. Select Craft Type</label>
+                    <select id="craft-type" class="w-full p-3 border border-gray-300 rounded-lg shadow-sm focus:ring-2 focus:ring-orange-500 focus:border-orange-500 transition">
+                        <option value="Phulkari">Phulkari (Embroidery)</option>
+                        <option value="Madhubani">Madhubani (Painting)</option>
+                        <option value="BluePottery">Jaipur Blue Pottery</option>
+                    </select>
+                </div>
+                <div class="md:col-span-2 flex justify-start md:justify-end">
+                    <button id="generate-btn" class="w-full md:w-auto bg-orange-600 hover:bg-orange-700 text-white font-bold py-3 px-8 rounded-lg shadow-md hover:shadow-lg transition-transform transform hover:scale-105 focus:outline-none focus:ring-4 focus:ring-orange-300">
+                        ✨ Generate Brand Kit
+                    </button>
+                </div>
+            </div>
+             <p class="text-xs text-gray-500 mt-3 text-center md:text-left">Note: Image upload is simulated for this prototype. We'll use a sample product based on your craft selection.</p>
+
+            <!-- Simulation Log Section -->
+            <div id="simulation-log-container" class="mt-8 hidden">
+                <h3 class="font-semibold text-lg mb-3 text-center">AI Agents at Work...</h3>
+                <div class="bg-gray-900 text-white rounded-lg p-4 font-mono text-sm max-h-48 overflow-y-auto">
+                    <div id="simulation-log"></div>
+                </div>
+            </div>
+            
+            <div id="loader-container" class="hidden flex justify-center items-center flex-col mt-8">
+                <div class="loader"></div>
+                <p class="mt-3 text-gray-600">Synthesizing heritage and market trends...</p>
+            </div>
+
+
+            <!-- Output Section -->
+            <div id="output-container" class="mt-12 hidden">
+                <h2 class="text-3xl font-bold text-center mb-8 gradient-text">Your Digital Brand-in-a-Box</h2>
+
+                <div class="space-y-8">
+                    <!-- Card 1: Your Story -->
+                    <div class="bg-orange-50/50 p-6 rounded-xl border border-orange-200 fade-in">
+                        <h3 class="text-xl font-bold mb-3 text-orange-800">Your Story</h3>
+                        <p id="output-story" class="text-gray-700 leading-relaxed"></p>
+                    </div>
+
+                    <!-- Card 2: Marketing Angles -->
+                    <div class="bg-slate-50 p-6 rounded-xl border border-slate-200 fade-in" style="animation-delay: 0.2s;">
+                        <h3 class="text-xl font-bold mb-3 text-slate-800">Marketing Angles</h3>
+                        <ul id="output-angles" class="list-disc list-inside space-y-2 text-gray-700">
+                        </ul>
+                    </div>
+
+                    <!-- Card 3: Etsy/Shopify Listing -->
+                    <div class="bg-slate-50 p-6 rounded-xl border border-slate-200 fade-in" style="animation-delay: 0.4s;">
+                        <h3 class="text-xl font-bold mb-3 text-slate-800">Etsy/Shopify Listing</h3>
+                        <div>
+                            <p class="font-semibold">Title:</p>
+                            <p id="output-title" class="bg-slate-100 p-2 rounded-md mb-3"></p>
+                            <p class="font-semibold">Tags:</p>
+                            <div id="output-tags" class="flex flex-wrap gap-2">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Card 4: Visual Assets -->
+                    <div class="bg-slate-50 p-6 rounded-xl border border-slate-200 fade-in" style="animation-delay: 0.6s;">
+                        <h3 class="text-xl font-bold mb-3 text-slate-800">AI-Generated Visual Assets (Prompts)</h3>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div>
+                                <p class="font-semibold mb-1">Product Mockup Idea:</p>
+                                <p id="output-prompt-mockup" class="text-sm text-gray-600"></p>
+                                <img src="https://placehold.co/400x300/e2e8f0/475569?text=Mockup" class="rounded-lg mt-2 shadow-md" alt="Mockup placeholder">
+                            </div>
+                            <div>
+                                <p class="font-semibold mb-1">Mood Board Idea:</p>
+                                <p id="output-prompt-moodboard" class="text-sm text-gray-600"></p>
+                                <img src="https://placehold.co/400x300/e2e8f0/475569?text=Mood+Board" class="rounded-lg mt-2 shadow-md" alt="Mood board placeholder">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <footer class="text-center mt-10 text-gray-500 text-sm">
+            <p>Kala Setu - GenAI Exchange Hackathon Prototype</p>
+        </footer>
+
+    </div>
+
+<script>
+    // --- MOCK DATA (mirrors the Python script's logic) ---
+    const MOCK_DATA = {
+        "Phulkari": {
+            story: "This is not just a scarf; it's a piece of Phulkari heritage from Punjab. Crafted with high-quality silk thread on a cotton base, its vibrant magenta and gold colors tell a story of 'flower work' tradition. This specific geometric pattern symbolizes prosperity and happiness. In a world of fast fashion, wear a piece of history, reimagined for today's bold, conscious style.",
+            angles: [
+                "Target Audience: Millennials/Gen Z interested in sustainable fashion and story-driven pieces.",
+                "Styling Tip: Pair with minimalist, modern outfits to make the vibrant colors pop.",
+                "Social Media Hook: Consumers value 'storytelling' and 'handmade authenticity'. Highlight the artisan's process."
+            ],
+            title: "Hand-Embroidered Phulkari Scarf | Vibrant Silk, Heirloom Quality",
+            tags: ["Handmade", "Phulkari", "SlowFashion", "CulturalHeritage", "EthicalFashion"],
+            prompts: {
+                mockup: "A minimalist fashion photo of a model wearing a vibrant, hand-embroidered Phulkari scarf with a simple black dress.",
+                moodboard: "An aesthetic flat-lay mood board featuring a Phulkari textile, silk threads, and a color palette of vibrant magenta and gold."
+            }
+        },
+        "Madhubani": {
+            story: "More than a painting, this is a story from Mithila. This Madhubani artwork, characterized by its eye-catching geometrical patterns, depicts a pair of peacocks, symbolizing love and beauty. Traditionally created by women with natural dyes, every line is a part of a rich cultural narrative. Bring a piece of authentic Indian folk art into your home.",
+            angles: [
+                "Target Audience: Home decor enthusiasts and art collectors who value folk art and cultural stories.",
+                "Placement Tip: A perfect statement piece for a living room or a gallery wall.",
+                "Social Media Hook: Focus on the 'Dopamine dressing' for homes—bright, mood-boosting art."
+            ],
+            title: "Authentic Madhubani Painting | 'Peacock's Dance' Folk Art",
+            tags: ["Madhubani", "IndianArt", "FolkArt", "HandmadePainting", "WallDecor"],
+            prompts: {
+                mockup: "A stylish, modern living room with a vibrant Madhubani painting of two peacocks as the central art piece on a neutral-colored wall.",
+                moodboard: "An aesthetic mood board featuring a Madhubani color palette (vibrant reds, yellows, blues), natural paint brushes, and close-up shots of intricate line work."
+            }
+        },
+        "BluePottery": {
+            story: "This piece is a testament to the timeless beauty of Jaipur Blue Pottery. Made from a unique quartz powder, not clay, its striking blue and white patterns are a hallmark of this Persian-influenced art form. This vase doesn't just hold flowers; it holds a legacy of craftsmanship passed down through generations. A truly royal addition to any space.",
+            angles: [
+                "Target Audience: Lovers of unique, high-end home decor and handcrafted ceramics.",
+                "Styling Tip: Looks stunning as a standalone piece or with simple white flowers. Complements both modern and traditional interiors.",
+                "Social Media Hook: Emphasize the unique 'no-clay' composition and the sustainable, handmade process."
+            ],
+            title: "Handcrafted Jaipur Blue Pottery Vase | Royal Quartz Ceramic",
+            tags: ["BluePottery", "JaipurCrafts", "HandmadeCeramics", "HomeDecor", "ArtisanPottery"],
+            prompts: {
+                mockup: "A beautifully lit, minimalist interior shelf with a single Jaipur Blue Pottery vase holding delicate white blossoms.",
+                moodboard: "A mood board showcasing the vibrant blue color of Jaipur pottery, quartz stones, and sketches of traditional Persian motifs."
+            }
+        }
+    };
+
+    // --- DOM ELEMENTS ---
+    const generateBtn = document.getElementById('generate-btn');
+    const craftTypeSelect = document.getElementById('craft-type');
+    const simulationLogContainer = document.getElementById('simulation-log-container');
+    const simulationLog = document.getElementById('simulation-log');
+    const loaderContainer = document.getElementById('loader-container');
+    const outputContainer = document.getElementById('output-container');
+
+    // --- EVENT LISTENER ---
+    generateBtn.addEventListener('click', () => {
+        // 1. Reset the UI
+        outputContainer.classList.add('hidden');
+        simulationLog.innerHTML = '';
+        simulationLogContainer.classList.remove('hidden');
+        loaderContainer.classList.add('hidden');
+        
+        // 2. Start the simulation
+        runSimulation();
+    });
+
+    // --- SIMULATION & DISPLAY LOGIC ---
+    function runSimulation() {
+        const selectedCraft = craftTypeSelect.value;
+        const data = MOCK_DATA[selectedCraft];
+
+        const logMessages = [
+            "🤖 [Agent: Art Critic] is active... Analyzing visual details from sample product.",
+            "✅ [Agent: Art Critic] task complete.",
+            "🤖 [Agent: Cultural Weaver (Historian)] is active... Querying curated knowledge base...",
+            "✅ [Agent: Cultural Weaver (Historian)] task complete.",
+            "🤖 [Agent: Cultural Weaver (Trend Spotter)] is active... Analyzing market trends...",
+            "✅ [Agent: Cultural Weaver (Trend Spotter)] task complete."
+        ];
+        
+        let i = 0;
+        const interval = setInterval(() => {
+            if (i < logMessages.length) {
+                const p = document.createElement('p');
+                p.textContent = logMessages[i];
+                simulationLog.appendChild(p);
+                simulationLog.scrollTop = simulationLog.scrollHeight;
+                i++;
+            } else {
+                clearInterval(interval);
+                simulationLogContainer.classList.add('hidden');
+                loaderContainer.classList.remove('hidden');
+                // Final delay to show the loader before displaying results
+                setTimeout(() => {
+                    displayResults(data);
+                }, 2000);
+            }
+        }, 800); // 0.8 second delay between each log message
+    }
+    
+    function displayResults(data) {
+        loaderContainer.classList.add('hidden');
+        
+        // Populate the output cards
+        document.getElementById('output-story').textContent = data.story;
+        
+        const anglesList = document.getElementById('output-angles');
+        anglesList.innerHTML = '';
+        data.angles.forEach(angle => {
+            const li = document.createElement('li');
+            li.textContent = angle;
+            anglesList.appendChild(li);
+        });
+        
+        document.getElementById('output-title').textContent = data.title;
+        
+        const tagsContainer = document.getElementById('output-tags');
+        tagsContainer.innerHTML = '';
+        data.tags.forEach(tag => {
+            const span = document.createElement('span');
+            span.className = 'bg-slate-200 text-slate-700 text-xs font-medium px-2.5 py-1 rounded-full';
+            span.textContent = tag;
+            tagsContainer.appendChild(span);
+        });
+
+        document.getElementById('output-prompt-mockup').textContent = data.prompts.mockup;
+        document.getElementById('output-prompt-moodboard').textContent = data.prompts.moodboard;
+
+        // Show the output container
+        outputContainer.classList.remove('hidden');
+    }
+
+</script>
+</body>
+</html>
